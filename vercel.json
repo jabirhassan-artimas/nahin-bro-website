@@ -1,0 +1,45 @@
+{
+    "version": 2,
+    "framework": "laravel",
+    "name": "nahin-bro-website",
+    "builds": [
+        {
+            "src": "public/index.php",
+            "use": "vercel-php@0.7.4",
+            "config": {
+                "maxExecutionTime": 60
+            }
+        },
+        {
+            "src": "public/**",
+            "use": "@vercel/static"
+        }
+    ],
+    "routes": [
+        {
+            "src": "/build/(.*)",
+            "headers": {
+                "cache-control": "public,max-age=31536000,immutable"
+            },
+            "dest": "/public/build/$1"
+        },
+        {
+            "src": "/(css|js|images|fonts|favicons)/(.*)",
+            "dest": "/public/$1/$2"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/public/index.php"
+        }
+    ],
+    "env": {
+        "APP_ENV": "production",
+        "APP_DEBUG": "false",
+        "APP_URL": "https://nahin-bro-website.vercel.app",
+        "APP_KEY": "@app_key",
+        "DB_CONNECTION": "mysql",
+        "SESSION_DRIVER": "cookie",
+        "CACHE_DRIVER": "file",
+        "QUEUE_CONNECTION": "sync"
+    }
+}
