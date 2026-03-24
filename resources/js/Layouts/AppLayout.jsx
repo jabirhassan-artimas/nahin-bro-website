@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Link, usePage } from '@inertiajs/react';
-import { 
-    ShoppingCart, 
-    User as UserIcon, 
-    Menu, 
-    X, 
+import {
+    ShoppingCart,
+    User as UserIcon,
+    Menu,
+    X,
     Search,
     ChevronDown,
     Facebook,
@@ -17,7 +18,14 @@ import {
     Heart,
     LogOut,
     LayoutDashboard,
-    ShieldCheck
+    ShieldCheck,
+    Truck,
+    Tag,
+    LayoutGrid,
+    Search as SearchIcon,
+    ShoppingBag as CartIcon,
+    User as ProfileIcon,
+    MessageCircle
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -31,315 +39,403 @@ export default function AppLayout({ children, title }) {
     const { url = '' } = usePage();
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const handleScroll = () => setScrolled(window.scrollY > 20);
+        window.addEventListener('scroll', handleScroll);
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
 
     const navLinks = [
-        { label: 'Home', href: route('home') },
-        { label: 'Shop', href: route('shop') },
-        { label: 'Categories', href: route('categories') },
-        { label: 'About Us', href: route('page.show', 'about-us') },
+        { label: 'হোম', href: route('home') },
+        { label: 'কালেকশন', href: route('shop') },
+        { label: 'আমাদের কথা', href: route('page.show', 'about-us') },
+        { label: 'আমাদের যাত্রা', href: route('page.show', 'about-us') },
     ];
 
     return (
-        <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
-            {/* Header */}
-            <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
-                <div className="container mx-auto px-4 md:px-6">
-                    <div className="h-20 flex items-center justify-between">
-                        {/* Logo */}
-                        <Link href="/" className="flex items-center gap-3 group">
+        <div className="min-h-screen flex flex-col font-bengali text-dark selection:bg-primary/20 selection:text-dark overflow-x-hidden transition-colors duration-700 relative"
+            style={{ background: 'linear-gradient(150deg, #F5F0E2 0%, #EDE5C8 35%, #DFC98A 70%, #C9A84C 100%) fixed' }}>
+            {/* Ambient Heritage Decorations */}
+            <div className="fixed top-[-150px] left-[-150px] w-[500px] h-[500px] rounded-full opacity-15 pointer-events-none blur-[100px] z-0"
+                style={{ background: 'radial-gradient(circle, #C9A84C, transparent 70%)' }} />
+            <div className="fixed bottom-[-100px] right-[-100px] w-[600px] h-[600px] rounded-full opacity-10 pointer-events-none blur-[120px] z-0"
+                style={{ background: 'radial-gradient(circle, #1B5E20, transparent 70%)' }} />
+
+            {/* Top Bar - Heritage Gradient */}
+            <div className="text-dark/80 text-[10px] md:text-xs font-black py-2.5 tracking-[0.2em] uppercase border-b border-black/5"
+                style={{ background: 'linear-gradient(90deg, #F5F0E2 0%, #EDE5C8 35%, #DFC98A 70%, #C9A84C 100%)' }}>
+                <div className="container mx-auto px-6 flex justify-between items-center">
+                    <div className="flex gap-8 items-center">
+                        <span className="flex items-center gap-2 hover:text-dark transition-colors cursor-pointer"><Truck size={12} /> {settings.top_bar_text_1 || 'সারা দেশে ডেলিভারি'}</span>
+                        <span className="hidden md:flex items-center gap-2 hover:text-dark transition-colors cursor-pointer"><ShieldCheck size={12} /> {settings.top_bar_text_2 || '১০০% অথেনটিক পণ্য'}</span>
+                    </div>
+                    <div className="flex gap-6 items-center border-l border-black/5 pl-6">
+                        <span className="flex items-center gap-2 hover:text-dark transition-colors cursor-pointer font-sans"><Phone size={12} /> {settings.site_phone || '+8801410840877'}</span>
+                    </div>
+                </div>
+            </div>
+
+            {/* Header - Floating Modern Round Design */}
+            <div className={cn(
+                "sticky top-0 z-[100] transition-all duration-500 px-4 md:px-8 py-2 md:py-3",
+                scrolled ? "pt-1" : "pt-3 md:pt-4"
+            )}>
+                <header className={cn(
+                    "mx-auto max-w-7xl transition-all duration-700 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                    "bg-white/70 backdrop-blur-3xl border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.05)]",
+                    "rounded-full px-5 md:px-8 py-2",
+                    scrolled ? "shadow-luxury translate-y-2 scale-[0.98]" : "scale-100"
+                )}>
+                    <div className="flex items-center justify-between">
+                        {/* Full Logo Area */}
+                        <Link href="/" className="flex items-center group shrink-0">
                             {settings.site_logo ? (
-                                <img 
-                                    src={`/storage/${settings.site_logo}`} 
-                                    className="h-10 md:h-12 w-auto object-contain max-w-[180px] md:max-w-[240px] transition-transform group-hover:scale-105" 
-                                    alt={settings.site_title || 'Logo'} 
+                                <img
+                                    src={`/uploads/${settings.site_logo}`}
+                                    className="h-9 md:h-11 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
+                                    alt={settings.site_title}
                                 />
                             ) : (
-                                <>
-                                    <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200 group-hover:scale-110 transition-transform">
-                                        <ShoppingBag size={24} />
+                                <div className="flex items-center gap-3">
+                                    <div className="w-10 h-10 bg-dark rounded-full flex items-center justify-center text-primary shadow-xl group-hover:rotate-6 transition-all">
+                                        <span className="font-black text-xl">{settings.site_title?.charAt(0) || 'ঐ'}</span>
                                     </div>
-                                    {settings.site_title && (
-                                        <span className="font-black text-2xl tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                                            {settings.site_title}
-                                        </span>
-                                    )}
-                                </>
+                                    <div className="flex flex-col">
+                                        <span className="font-black text-xl tracking-tighter text-dark leading-none">{settings.site_title || 'ঐতিহ্যের বাহার'}</span>
+                                        <span className="text-[10px] font-bold text-dark/30 uppercase tracking-widest">সেরা হেরিটেজ ব্র্যান্ড</span>
+                                    </div>
+                                </div>
                             )}
                         </Link>
 
-                        {/* Desktop Nav */}
-                        <nav className="hidden lg:flex items-center gap-8">
+                        {/* Centered Desktop Nav - Organized & Modern */}
+                        <nav className="hidden lg:flex items-center bg-dark/5 rounded-full px-1.5 py-1 border border-dark/5">
                             {navLinks.map((link) => (
-                                <Link 
+                                <Link
                                     key={link.label}
                                     href={link.href}
                                     className={cn(
-                                        "text-sm font-bold transition-all hover:text-blue-600 relative py-2",
-                                        url === link.href || (link.href !== '/' && url?.startsWith(link.href)) 
-                                            ? "text-blue-600 after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-blue-600" 
-                                            : "text-slate-500"
+                                        "text-sm font-black transition-all px-5 py-2 rounded-full relative group/nav overflow-hidden",
+                                        url === link.href || (link.href !== '/' && url?.startsWith(link.href))
+                                            ? "text-primary bg-dark shadow-xl"
+                                            : "text-dark/40 hover:text-dark hover:bg-white/50"
                                     )}
                                 >
-                                    {link.label}
+                                    <span className="relative z-10">{link.label}</span>
+                                    {url !== link.href && (
+                                        <span className="absolute inset-0 bg-primary/10 scale-0 group-hover/nav:scale-100 transition-transform duration-500 rounded-full" />
+                                    )}
                                 </Link>
                             ))}
                         </nav>
 
-                        {/* Actions */}
-                        <div className="flex items-center gap-2 md:gap-4">
-                            <button 
+                        {/* Action Icons - Lookative & Professional */}
+                        <div className="flex items-center gap-1.5 md:gap-3">
+                            <button
                                 onClick={() => setSearchOpen(!searchOpen)}
-                                className="p-2.5 text-slate-500 hover:bg-slate-100 rounded-full transition-all"
+                                className="w-10 h-10 flex items-center justify-center rounded-full bg-dark/5 text-dark/40 hover:bg-dark hover:text-primary transition-all duration-500 hover:shadow-xl hover:-translate-y-1 active:scale-95"
                             >
-                                <Search size={22} />
+                                <SearchIcon size={18} strokeWidth={2.5} />
                             </button>
 
-                            <Link 
-                                href={route('cart')} 
-                                className="p-2.5 text-slate-500 hover:bg-slate-100 rounded-full transition-all relative"
+                            <Link
+                                href={route('cart')}
+                                className="w-10 h-10 flex items-center justify-center rounded-full bg-dark/5 text-dark/40 hover:bg-dark hover:text-primary transition-all duration-500 hover:shadow-xl hover:-translate-y-1 active:scale-95 relative"
                             >
-                                <ShoppingCart size={22} />
+                                <CartIcon size={18} strokeWidth={2.5} />
                                 {cartCount > 0 && (
-                                    <span className="absolute top-1.5 right-1.5 w-5 h-5 bg-blue-600 text-white text-[10px] font-black flex items-center justify-center rounded-full border-2 border-white shadow-sm ring-2 ring-blue-50">
+                                    <span className="absolute -top-1 -right-1 w-4 h-4 bg-dark text-primary text-[10px] font-black flex items-center justify-center rounded-full border-2 border-white shadow-xl">
                                         {cartCount}
                                     </span>
                                 )}
                             </Link>
 
-                            <div className="h-6 w-px bg-slate-200 mx-1 hidden md:block"></div>
+                            <div className="h-6 w-px bg-dark/5 mx-1 hidden md:block" />
 
-                            {auth.user ? (
-                                <div className="hidden md:flex items-center gap-4">
-                                    <div className="flex flex-col items-end">
-                                        <p className="text-xs font-black text-slate-800 leading-none">{auth.user.name}</p>
-                                        <Link 
-                                            href={auth.user.role === 'admin' ? route('admin.dashboard') : route('dashboard')}
-                                            className="text-[10px] font-black uppercase text-blue-600 tracking-widest hover:underline mt-1"
-                                        >
-                                            {auth.user.role === 'admin' ? 'Dashboard' : 'My Account'}
-                                        </Link>
-                                    </div>
-                                    <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 font-bold border-2 border-white shadow-sm ring-1 ring-slate-100 uppercase">
-                                        {auth.user.name.charAt(0)}
-                                    </div>
-                                    <Link 
-                                        href={route('logout')} 
-                                        method="post" 
-                                        as="button"
-                                        className="p-2.5 text-rose-500 hover:bg-rose-50 rounded-full transition-all"
-                                    >
-                                        <LogOut size={20} />
-                                    </Link>
-                                </div>
-                            ) : (
-                                <div className="hidden md:flex items-center gap-3">
-                                    <Link href={route('login')} className="text-sm font-bold text-slate-600 hover:text-blue-600 transition-all">
-                                        Login
-                                    </Link>
-                                    <Link href={route('register')} className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-blue-200">
-                                        Sign Up
-                                    </Link>
-                                </div>
-                            )}
+                            <Link
+                                href={auth.user ? (auth.user.role === 'admin' ? route('admin.dashboard') : route('dashboard')) : route('login')}
+                                className="flex items-center gap-2 bg-dark text-primary px-5 py-2.5 rounded-full font-black text-xs uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl shadow-dark/10 group"
+                            >
+                                <ProfileIcon size={16} className="transition-transform group-hover:rotate-12" />
+                                <span className="hidden sm:inline">{auth.user ? 'প্রোফাইল' : 'লগইন'}</span>
+                            </Link>
 
                             {/* Mobile Toggle */}
-                            <button 
-                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                className="lg:hidden p-2.5 text-slate-500 hover:bg-slate-100 rounded-full transition-all"
+                            <button
+                                onClick={() => setMobileMenuOpen(true)}
+                                className="lg:hidden w-10 h-10 flex items-center justify-center rounded-full bg-dark/5 text-dark active:scale-90"
                             >
-                                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                                <Menu size={20} />
                             </button>
                         </div>
                     </div>
-                </div>
+                </header>
 
-                {/* Search Bar Overflow */}
-                <div className={cn(
-                    "absolute left-0 w-full bg-white border-b border-slate-200 px-4 py-4 transition-all duration-300 transform",
-                    searchOpen ? "translate-y-0 opacity-100 visible shadow-lg" : "-translate-y-4 opacity-0 invisible"
-                )}>
-                    <form action={route('shop')} className="container mx-auto relative">
-                        <input 
-                            name="search"
-                            type="text" 
-                            placeholder="What are you looking for?" 
-                            className="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 pr-12 text-sm font-medium focus:ring-2 focus:ring-blue-100 transition-all"
-                        />
-                        <button className="absolute right-4 top-1/2 -translate-y-1/2 text-blue-600">
-                            <Search size={20} />
-                        </button>
-                    </form>
-                </div>
-            </header>
-
-            {/* Mobile Menu */}
-            <div className={cn(
-                "fixed inset-0 z-40 bg-slate-900/60 transition-all duration-500 lg:hidden",
-                mobileMenuOpen ? "opacity-100 visible backdrop-blur-sm" : "opacity-0 invisible"
-            )} onClick={() => setMobileMenuOpen(false)}>
-                <div 
-                    className={cn(
-                        "absolute right-0 top-0 bottom-0 w-80 bg-white shadow-2xl transition-transform duration-500 transform",
-                        mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+                {/* Search Bar - Modern Radial Entrance */}
+                <AnimatePresence>
+                    {searchOpen && (
+                        <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+                            className="absolute left-4 right-4 md:left-8 md:right-8 top-[calc(100%+1rem)] z-40 overflow-hidden"
+                        >
+                            <div className="bg-dark/95 backdrop-blur-3xl rounded-[3rem] p-8 md:p-12 border border-white/10 shadow-3xl">
+                                <form action={route('shop')} className="max-w-4xl mx-auto relative group">
+                                    <div className="relative flex items-center">
+                                        <SearchIcon className="absolute left-8 text-white/20 group-hover:text-primary transition-colors" size={24} />
+                                        <input
+                                            name="search"
+                                            autoFocus
+                                            type="text"
+                                            placeholder="ঐতিহ্যের খোঁজে... (যেমন: জামদানি শাড়ি)"
+                                            className="w-full bg-white/5 border-2 border-primary/20 hover:border-primary focus:border-primary rounded-[2rem] pl-20 pr-32 py-6 text-xl font-bold text-white placeholder:text-white/20 focus:ring-0 transition-all outline-none shadow-luxury"
+                                        />
+                                        <button className="absolute right-4 px-10 py-4 bg-primary text-dark rounded-xl font-black text-sm uppercase tracking-widest hover:scale-105 active:scale-95 transition-all shadow-xl">
+                                            খুঁজুন
+                                        </button>
+                                    </div>
+                                    <div className="mt-8 flex flex-wrap gap-3 items-center justify-center">
+                                        <span className="text-white/30 font-black uppercase tracking-widest text-[10px]">জনপ্রিয়:</span>
+                                        {['জামদানি শাড়ি', 'খাঁটি মধু', 'নকশী কাঁথা', 'রেশম চাদর'].map(tag => (
+                                            <button key={tag} className="px-5 py-2 rounded-full bg-white/5 text-white/60 hover:text-primary hover:bg-white/10 transition-all border border-white/5 hover:border-primary/20 text-xs font-bold">{tag}</button>
+                                        ))}
+                                    </div>
+                                </form>
+                            </div>
+                        </motion.div>
                     )}
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <div className="p-8 flex flex-col h-full">
-                        <div className="flex items-center justify-between mb-10">
-                            <Link href="/" className="flex items-center gap-2">
-                                {settings.site_logo ? (
-                                    <img 
-                                        src={`/storage/${settings.site_logo}`} 
-                                        className="h-10 w-auto object-contain max-w-[160px]" 
-                                        alt={settings.site_title || 'Logo'} 
-                                    />
-                                ) : (
-                                    <>
-                                        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-blue-100">
-                                            <ShoppingBag size={24} />
-                                        </div>
-                                        {settings.site_title && <span className="font-black text-xl tracking-tight">{settings.site_title}</span>}
-                                    </>
-                                )}
-                            </Link>
-                            <button onClick={() => setMobileMenuOpen(false)} className="p-2 bg-slate-50 rounded-lg text-slate-400">
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className="space-y-6">
-                            {navLinks.map((link) => (
-                                <Link 
-                                    key={link.label}
-                                    href={link.href}
-                                    className="block text-lg font-black text-slate-800 hover:text-blue-600 transition-all"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                >
-                                    {link.label}
-                                </Link>
-                            ))}
-                        </div>
-
-                        <div className="mt-auto pt-10 border-t border-slate-100 space-y-4">
-                            {!auth.user ? (
-                                <>
-                                    <Link href={route('login')} className="w-full flex items-center justify-center p-4 bg-slate-50 text-slate-800 font-black rounded-2xl hover:bg-slate-100 transition-all">
-                                        Login
-                                    </Link>
-                                    <Link href={route('register')} className="w-full flex items-center justify-center p-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all">
-                                        Sign Up
-                                    </Link>
-                                </>
-                            ) : (
-                                <Link 
-                                    href={auth.user.role === 'admin' ? route('admin.dashboard') : route('dashboard')}
-                                    className="w-full flex items-center justify-center gap-3 p-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all"
-                                >
-                                    <LayoutDashboard size={20} />
-                                    {auth.user.role === 'admin' ? 'Admin Dashboard' : 'My Account'}
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-                </div>
+                </AnimatePresence>
             </div>
 
+            {/* Mobile Menu - Premium Side Overlay */}
+            <AnimatePresence>
+                {mobileMenuOpen && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 z-[110] bg-dark/60 backdrop-blur-md lg:hidden"
+                            onClick={() => setMobileMenuOpen(false)}
+                        />
+                        <motion.div
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                            className="fixed right-0 top-0 bottom-0 w-full max-w-xs bg-heritage-cream z-[120] shadow- luxury flex flex-col lg:hidden"
+                        >
+                            <div className="p-8 flex flex-col h-full">
+                                <div className="flex items-center justify-between mb-16">
+                                    <div className="flex flex-col">
+                                        <span className="font-black text-2xl text-dark tracking-tighter">ঐতিহ্যের বাহার</span>
+                                        <div className="h-1 w-12 bg-primary rounded-full" />
+                                    </div>
+                                    <button onClick={() => setMobileMenuOpen(false)} className="w-12 h-12 flex items-center justify-center bg-dark/5 rounded-2xl text-dark">
+                                        <X size={24} />
+                                    </button>
+                                </div>
+
+                                <div className="space-y-2">
+                                    {navLinks.map((link) => (
+                                        <Link
+                                            key={link.label}
+                                            href={link.href}
+                                            className={cn(
+                                                "flex items-center p-6 rounded-[1.5rem] font-black text-lg transition-all",
+                                                url === link.href ? "bg-dark text-primary shadow-xl" : "text-dark/40 hover:bg-dark/5 hover:text-dark"
+                                            )}
+                                            onClick={() => setMobileMenuOpen(false)}
+                                        >
+                                            {link.label}
+                                        </Link>
+                                    ))}
+                                </div>
+
+                                <div className="mt-auto space-y-4 pt-10 border-t border-dark/5">
+                                    {auth.user ? (
+                                        <div className="space-y-4">
+                                            <Link href={route('dashboard')} className="flex items-center gap-4 p-5 bg-dark text-primary rounded-2xl font-black shadow-xl">
+                                                <ProfileIcon size={20} /> প্রোফাইল
+                                            </Link>
+                                            <Link href={route('logout')} method="post" as="button" className="w-full flex items-center gap-4 p-5 bg-accent-red/10 text-accent-red rounded-2xl font-black">
+                                                <LogOut size={20} /> লগআউট
+                                            </Link>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 gap-4">
+                                            <Link href={route('login')} className="flex items-center justify-center gap-4 p-6 bg-dark text-primary font-black rounded-2xl shadow-xl">
+                                                লগইন করুন
+                                            </Link>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
+
             {/* Main Content */}
-            <main className="flex-1">
-                {flash.success && (
-                    <div className="container mx-auto px-4 mt-8 animate-in fade-in slide-in-from-top-4">
-                        <div className="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl flex items-center gap-3 text-emerald-700 font-bold text-sm">
-                            <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm">
-                                <ChevronDown className="rotate-180" size={18} />
+            <main className="flex-1 relative bg-heritage-cream">
+                <AnimatePresence mode="wait">
+                    {flash.success && (
+                        <motion.div
+                            initial={{ y: -50, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: -50, opacity: 0 }}
+                            className="fixed top-28 left-1/2 -translate-x-1/2 z-[100] w-full max-w-md px-4"
+                        >
+                            <div className="bg-dark/95 backdrop-blur-3xl border border-primary/30 p-5 rounded-3xl flex items-center gap-4 text-primary shadow-luxury">
+                                <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-dark shrink-0 shadow-lg">
+                                    <ShieldCheck size={24} />
+                                </div>
+                                <span className="font-bold">{flash.success}</span>
                             </div>
-                            {flash.success}
-                        </div>
-                    </div>
-                )}
-                
-                {flash.error && (
-                    <div className="container mx-auto px-4 mt-8 animate-in fade-in slide-in-from-top-4">
-                        <div className="bg-rose-50 border border-rose-100 p-4 rounded-2xl flex items-center gap-3 text-rose-700 font-bold text-sm">
-                            <div className="w-8 h-8 bg-rose-500 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm">
-                                <X size={18} />
-                            </div>
-                            {flash.error}
-                        </div>
-                    </div>
-                )}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
                 {children}
             </main>
 
-            {/* Footer */}
-            <footer className="bg-white border-t border-slate-200 pt-20 pb-10">
-                <div className="container mx-auto px-4 md:px-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
-                        <div className="lg:col-span-1">
-                            <Link href="/" className="flex items-center gap-2 mb-8">
+            {/* ══════════════════════ FOOTER — CREAM & GOLD ══════════════════════ */}
+            <footer style={{ background: 'linear-gradient(150deg, #F5F0E2 0%, #EDE5C8 35%, #DFC98A 70%, #C9A84C 100%)', fontFamily: "'Inter','Noto Sans Bengali',sans-serif" }} className="relative overflow-hidden">
+
+                {/* Wave divider top */}
+                <div className="absolute top-0 left-0 right-0 overflow-hidden leading-none pointer-events-none" style={{ height: 80 }}>
+                    <svg viewBox="0 0 1440 80" preserveAspectRatio="none" className="w-full h-full">
+                        <path d="M0,60 C360,0 1080,100 1440,40 L1440,0 L0,0 Z" fill="#ffffff" />
+                    </svg>
+                </div>
+
+                {/* Subtle texture dots */}
+                <div className="absolute inset-0 pointer-events-none opacity-[0.06]"
+                    style={{ backgroundImage: 'radial-gradient(circle, #1B5E20 0.9px, transparent 0.9px)', backgroundSize: '28px 28px' }} />
+
+                {/* Soft green ambient blob top-left */}
+                <div className="absolute top-10 left-[-80px] w-[320px] h-[320px] rounded-full opacity-15 pointer-events-none"
+                    style={{ background: 'radial-gradient(circle, #1B5E20, transparent 70%)' }} />
+                {/* Warm gold blob bottom-right */}
+                <div className="absolute bottom-0 right-[-60px] w-[280px] h-[280px] rounded-full opacity-20 pointer-events-none"
+                    style={{ background: 'radial-gradient(circle, #8B6914, transparent 70%)' }} />
+
+                <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 pt-28 pb-10">
+
+                    {/* ▸ TOP SECTION — Brand + Newsletter */}
+                    <div className="flex flex-col lg:flex-row items-start justify-between gap-12 pb-14 mb-14"
+                        style={{ borderBottom: '1px solid rgba(27,94,32,0.18)' }}>
+
+                        {/* Brand block */}
+                        <div className="max-w-sm">
+                            <Link href="/" className="flex items-center gap-4 mb-6 group">
                                 {settings.site_logo ? (
-                                    <img 
-                                        src={`/storage/${settings.site_logo}`} 
-                                        className="h-12 w-auto object-contain max-w-[200px]" 
-                                        alt={settings.site_title || 'Logo'} 
-                                    />
+                                    <img src={`/uploads/${settings.site_logo}`}
+                                        className="h-14 w-auto object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-105"
+                                        alt="লোগো" />
                                 ) : (
-                                    <>
-                                        <div className="w-12 h-12 bg-blue-600 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-lg shadow-blue-50">
-                                            <ShoppingBag size={28} />
-                                        </div>
-                                        {settings.site_title && <span className="font-black text-2xl tracking-tight">{settings.site_title}</span>}
-                                    </>
+                                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center border-2"
+                                        style={{ borderColor: 'rgba(27,94,32,0.35)', background: 'rgba(27,94,32,0.1)' }}>
+                                        <span className="font-black text-2xl" style={{ color: '#1B5E20' }}>
+                                            {settings.site_title?.charAt(0) || 'ঐ'}
+                                        </span>
+                                    </div>
                                 )}
+                                <div>
+                                    <p className="font-black text-2xl leading-tight" style={{ color: '#1a1200' }}>
+                                        {settings.site_title || 'ঐতিহ্যের বাহার'}
+                                    </p>
+                                    <p className="text-[10px] font-bold uppercase tracking-[0.38em]" style={{ color: 'rgba(27,94,32,0.65)' }}>
+                                        হেরিটেজ বুটিক
+                                    </p>
+                                </div>
                             </Link>
-                            <p className="text-slate-500 font-medium leading-relaxed mb-8 max-w-xs text-sm">
-                                {settings.site_description || 'Your premium shopping destination for high quality goods.'}
+                            <p className="text-sm leading-relaxed mb-8" style={{ color: 'rgba(26,18,0,0.55)', lineHeight: 1.85 }}>
+                                {settings.site_description || 'বাংলার ৬৪ জেলার খাঁটি হস্তশিল্প ও লোকজ সংস্কৃতি — গ্রামের কারিগরের হাতের ছোঁয়া এখন সরাসরি আপনার দরজায়।'}
                             </p>
-                            <div className="flex gap-4">
-                                {settings.facebook_url && (
-                                    <a href={settings.facebook_url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-xl flex items-center justify-center text-slate-400 transition-all">
-                                        <Facebook size={18} />
+                            {/* Social Links */}
+                            <div className="flex gap-3">
+                                {[
+                                    { icon: <Facebook size={18} />, url: settings.facebook_url, label: 'ফেসবুক' },
+                                    { icon: <Twitter size={18} />, url: settings.twitter_url, label: 'টুইটার' },
+                                    { icon: <Instagram size={18} />, url: settings.instagram_url, label: 'ইনস্টাগ্রাম' },
+                                ].map((s, i) => s.url && (
+                                    <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
+                                        title={s.label}
+                                        className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300"
+                                        style={{ background: 'rgba(27,94,32,0.1)', border: '1px solid rgba(27,94,32,0.2)', color: '#1B5E20' }}
+                                        onMouseEnter={e => { e.currentTarget.style.background = '#1B5E20'; e.currentTarget.style.color = '#D4AF37'; e.currentTarget.style.borderColor = '#1B5E20'; }}
+                                        onMouseLeave={e => { e.currentTarget.style.background = 'rgba(27,94,32,0.1)'; e.currentTarget.style.color = '#1B5E20'; e.currentTarget.style.borderColor = 'rgba(27,94,32,0.2)'; }}
+                                    >
+                                        {s.icon}
                                     </a>
-                                )}
-                                {settings.twitter_url && (
-                                    <a href={settings.twitter_url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-xl flex items-center justify-center text-slate-400 transition-all">
-                                        <Twitter size={18} />
-                                    </a>
-                                )}
-                                {settings.instagram_url && (
-                                    <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-slate-100 hover:bg-blue-600 hover:text-white rounded-xl flex items-center justify-center text-slate-400 transition-all">
-                                        <Instagram size={18} />
-                                    </a>
-                                )}
+                                ))}
                             </div>
                         </div>
 
-                        <div>
-                            <h4 className="font-black text-lg mb-8 text-slate-800 tracking-tight">Quick Links</h4>
-                            <ul className="space-y-4">
-                                {[{label: 'Home', url: '/'}, {label: 'Shop', url: route('shop')}, {label: 'Categories', url: route('categories')}, {label: 'About Us', url: route('page.show', 'about-us')}].map((item) => (
-                                    <li key={item.label}>
-                                        <Link href={item.url} className="text-slate-500 font-bold text-sm hover:text-blue-600 transition-all flex items-center gap-2 group">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover:bg-blue-600 transition-all"></div>
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
+                        {/* Newsletter block */}
+                        <div className="w-full max-w-md">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.38em] mb-3" style={{ color: '#1B5E20' }}>
+                                নিউজলেটার
+                            </p>
+                            <h3 className="text-2xl font-black mb-3 leading-snug" style={{ color: '#1a1200' }}>
+                                সেরা অফার সবার আগে পান
+                            </h3>
+                            <p className="text-sm mb-6" style={{ color: 'rgba(26,18,0,0.5)' }}>
+                                নতুন কালেকশন ও এক্সক্লুসিভ ডিসকাউন্ট সম্পর্কে সবার আগে জানতে সাবস্ক্রাইব করুন।
+                            </p>
+                            <div className="flex gap-2">
+                                <input
+                                    type="email"
+                                    placeholder="আপনার ইমেইল লিখুন..."
+                                    className="flex-1 rounded-2xl px-5 py-3.5 text-sm font-medium outline-none"
+                                    style={{
+                                        background: 'rgba(255,255,255,0.6)',
+                                        border: '1.5px solid rgba(27,94,32,0.25)',
+                                        color: '#1a1200',
+                                        caretColor: '#1B5E20',
+                                    }}
+                                />
+                                <button
+                                    className="px-6 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider shrink-0 transition-all duration-300"
+                                    style={{ background: '#1B5E20', color: '#F5F0E2' }}
+                                    onMouseEnter={e => e.currentTarget.style.background = '#2E7D32'}
+                                    onMouseLeave={e => e.currentTarget.style.background = '#1B5E20'}
+                                >
+                                    সাবস্ক্রাইব
+                                </button>
+                            </div>
                         </div>
+                    </div>
 
+                    {/* ▸ MIDDLE SECTION — 4-col links + contact */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-14 mb-14"
+                        style={{ borderBottom: '1px solid rgba(27,94,32,0.1)' }}>
+
+                        {/* Our services */}
                         <div>
-                            <h4 className="font-black text-lg mb-8 text-slate-800 tracking-tight">Customer Care</h4>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-6" style={{ color: '#1B5E20' }}>
+                                আমাদের সেবা
+                            </p>
                             <ul className="space-y-4">
                                 {[
-                                    {label: 'My Account', url: route('login')},
-                                    {label: 'Privacy Policy', url: route('page.show', 'privacy-policy')},
-                                    {label: 'Terms of Service', url: route('page.show', 'terms-of-service')},
-                                    {label: 'Returns', url: route('page.show', 'returns')}
-                                ].map((item) => (
+                                    { label: 'পণ্য দেখুন', url: route('shop') },
+                                    { label: 'নতুন আগমন', url: route('shop') },
+                                    { label: 'ক্যাম্পেইন', url: route('shop') },
+                                    { label: 'বিশেষ ছাড়', url: route('shop') },
+                                ].map(item => (
                                     <li key={item.label}>
-                                        <Link href={item.url} className="text-slate-500 font-bold text-sm hover:text-blue-600 transition-all flex items-center gap-2 group">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-slate-200 group-hover:bg-blue-600 transition-all"></div>
+                                        <Link href={item.url}
+                                            className="text-sm font-medium transition-all duration-200 flex items-center gap-2 group"
+                                            style={{ color: 'rgba(26,18,0,0.5)' }}
+                                            onMouseEnter={e => e.currentTarget.style.color = '#1B5E20'}
+                                            onMouseLeave={e => e.currentTarget.style.color = 'rgba(26,18,0,0.5)'}
+                                        >
+                                            <span className="inline-block w-4 h-px transition-all duration-300 group-hover:w-6" style={{ background: '#1B5E20' }} />
                                             {item.label}
                                         </Link>
                                     </li>
@@ -347,52 +443,169 @@ export default function AppLayout({ children, title }) {
                             </ul>
                         </div>
 
+                        {/* Company */}
                         <div>
-                            <h4 className="font-black text-lg mb-8 text-slate-800 tracking-tight">Contact Info</h4>
-                            <ul className="space-y-6">
-                                <li className="flex gap-4">
-                                    <div className="w-10 h-10 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600 shrink-0 border border-blue-100">
-                                        <MapPin size={18} />
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-6" style={{ color: '#1B5E20' }}>
+                                প্রতিষ্ঠান
+                            </p>
+                            <ul className="space-y-4">
+                                {[
+                                    { label: 'আমাদের কথা', url: route('page.show', 'about-us') },
+                                    { label: 'আমাদের যাত্রা', url: route('page.show', 'about-us') },
+                                    { label: 'শিল্পী সম্প্রদায়', url: route('shop') },
+                                    { label: 'যোগাযোগ', url: route('page.show', 'contacts') },
+                                ].map(item => (
+                                    <li key={item.label}>
+                                        <Link href={item.url}
+                                            className="text-sm font-medium transition-all duration-200 flex items-center gap-2 group"
+                                            style={{ color: 'rgba(26,18,0,0.5)' }}
+                                            onMouseEnter={e => e.currentTarget.style.color = '#1B5E20'}
+                                            onMouseLeave={e => e.currentTarget.style.color = 'rgba(26,18,0,0.5)'}
+                                        >
+                                            <span className="inline-block w-4 h-px transition-all duration-300 group-hover:w-6" style={{ background: '#1B5E20' }} />
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Help */}
+                        <div>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-6" style={{ color: '#1B5E20' }}>
+                                সহায়তা
+                            </p>
+                            <ul className="space-y-4">
+                                {[
+                                    { label: 'গোপনীয়তা নীতি', url: route('page.show', 'privacy-policy') },
+                                    { label: 'শর্তাবলী', url: route('page.show', 'terms-of-service') },
+                                    { label: 'রিটার্ন পলিসি', url: route('page.show', 'returns') },
+                                    { label: 'আমার অ্যাকাউন্ট', url: route('login') },
+                                ].map(item => (
+                                    <li key={item.label}>
+                                        <Link href={item.url}
+                                            className="text-sm font-medium transition-all duration-200 flex items-center gap-2 group"
+                                            style={{ color: 'rgba(26,18,0,0.5)' }}
+                                            onMouseEnter={e => e.currentTarget.style.color = '#1B5E20'}
+                                            onMouseLeave={e => e.currentTarget.style.color = 'rgba(26,18,0,0.5)'}
+                                        >
+                                            <span className="inline-block w-4 h-px transition-all duration-300 group-hover:w-6" style={{ background: '#1B5E20' }} />
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Contact card */}
+                        <div className="rounded-3xl p-6"
+                            style={{ background: 'rgba(255,255,255,0.45)', border: '1.5px solid rgba(27,94,32,0.18)', backdropFilter: 'blur(8px)' }}>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] mb-5" style={{ color: '#1B5E20' }}>
+                                যোগাযোগ
+                            </p>
+                            <ul className="space-y-5">
+                                <li className="flex items-start gap-3">
+                                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
+                                        style={{ background: 'rgba(27,94,32,0.12)', color: '#1B5E20' }}>
+                                        <MapPin size={15} />
                                     </div>
-                                    <span className="text-sm font-bold text-slate-600 leading-tight">
-                                        {settings.site_address || '123 Multi-vendor St, City'}
+                                    <span className="text-xs leading-relaxed" style={{ color: 'rgba(26,18,0,0.6)' }}>
+                                        {settings.site_address || 'ঢাকা, বাংলাদেশ'}
                                     </span>
                                 </li>
-                                <li className="flex gap-4">
-                                    <div className="w-10 h-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 shrink-0 border border-indigo-100">
-                                        <Phone size={18} />
+                                <li className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                                        style={{ background: 'rgba(27,94,32,0.12)', color: '#1B5E20' }}>
+                                        <Phone size={15} />
                                     </div>
-                                    <span className="text-sm font-bold text-slate-600 leading-tight">
-                                        {settings.site_phone || '+880 123 456 789'}
+                                    <span className="text-xs" style={{ color: 'rgba(26,18,0,0.6)' }}>
+                                        {settings.site_phone || '+৮৮০ ১৭০০০০০০০০'}
                                     </span>
                                 </li>
-                                <li className="flex gap-4">
-                                    <div className="w-10 h-10 bg-fuchsia-50 rounded-xl flex items-center justify-center text-fuchsia-600 shrink-0 border border-fuchsia-100">
-                                        <Mail size={18} />
+                                <li className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                                        style={{ background: 'rgba(27,94,32,0.12)', color: '#1B5E20' }}>
+                                        <Mail size={15} />
                                     </div>
-                                    <span className="text-sm font-bold text-slate-600 leading-tight">
-                                        {settings.site_email || 'hello@shopcms.com'}
+                                    <span className="text-xs truncate" style={{ color: 'rgba(26,18,0,0.6)' }}>
+                                        {settings.site_email || 'hello@oitijjerbahar.com'}
                                     </span>
                                 </li>
                             </ul>
                         </div>
                     </div>
 
-                    <div className="pt-10 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
-                        <p className="text-sm font-bold text-slate-400">
-                            &copy; {new Date().getFullYear()} {settings.footer_text || settings.site_title}. Crafted with Passion.
-                        </p>
-                        <div className="flex items-center gap-4">
-                            {/* Standard vector icons via Lucide */}
-                            <div className="flex bg-slate-100 p-2 rounded-xl gap-2 items-center">
-                                <span className="font-black text-[10px] text-slate-400 uppercase tracking-widest px-2">Secure Payments</span>
-                                <div className="h-6 w-px bg-slate-200 mx-1"></div>
-                                <ShieldCheck size={20} className="text-emerald-500" />
+                    {/* ▸ TRUST BADGES */}
+                    <div className="flex flex-wrap items-center justify-center gap-4 pb-10 mb-10"
+                        style={{ borderBottom: '1px solid rgba(27,94,32,0.1)' }}>
+                        {[
+                            { icon: <ShieldCheck size={17} />, label: '১০০% খাঁটি পণ্য' },
+                            { icon: <Truck size={17} />, label: 'দ্রুত ডেলিভারি' },
+                            { icon: <CartIcon size={17} />, label: 'নিরাপদ পেমেন্ট' },
+                            { icon: <Heart size={17} />, label: 'গ্রাহক সন্তুষ্টি' },
+                        ].map((b, i) => (
+                            <div key={i} className="flex items-center gap-2.5 px-5 py-2.5 rounded-2xl"
+                                style={{ background: 'rgba(255,255,255,0.5)', border: '1px solid rgba(27,94,32,0.15)' }}>
+                                <span style={{ color: '#1B5E20' }}>{b.icon}</span>
+                                <span className="text-xs font-bold" style={{ color: 'rgba(26,18,0,0.6)' }}>{b.label}</span>
                             </div>
+                        ))}
+                    </div>
+
+                    {/* ▸ BOTTOM BAR */}
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+                        <p className="text-xs font-medium text-center" style={{ color: 'rgba(26,18,0,0.4)' }}>
+                            © {new Date().getFullYear()} {settings.footer_text || 'ঐতিহ্যের বাহার'} — সকল অধিকার সংরক্ষিত।{' '}
+                            <span style={{ color: '#1B5E20', fontWeight: 700 }}>Artimas</span> কর্তৃক নির্মিত।
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#1B5E20' }} />
+                            <span className="text-[11px] font-bold" style={{ color: 'rgba(26,18,0,0.38)' }}>
+                                সকল সেবা চালু আছে
+                            </span>
                         </div>
                     </div>
+
                 </div>
             </footer>
+
+            {/* Floating Social Buttons */}
+            <div className="fixed bottom-8 right-8 z-[100] flex flex-col gap-4">
+                {/* Facebook Button */}
+                <motion.a
+                    href={settings.facebook_url || 'https://www.facebook.com/share/1DTwFaxYHD/'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    whileHover={{ scale: 1.1, y: -5 }}
+                    whileActive={{ scale: 0.9 }}
+                    className="w-14 h-14 rounded-2xl bg-white/40 backdrop-blur-xl border border-white/40 flex items-center justify-center text-blue-600 shadow-luxury group transition-all"
+                >
+                    <Facebook size={26} className="group-hover:drop-shadow-blue" />
+                    <div className="absolute right-full mr-4 px-3 py-1.5 rounded-lg bg-dark text-white text-[10px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                        ফেসবুক
+                    </div>
+                </motion.a>
+
+                {/* WhatsApp Button */}
+                <motion.a
+                    href={`https://wa.me/${(settings.whatsapp_number || '+8801410840877').replace(/[^0-9]/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.1 }}
+                    whileHover={{ scale: 1.1, y: -5 }}
+                    whileActive={{ scale: 0.9 }}
+                    className="w-14 h-14 rounded-2xl bg-[#25D366] text-white flex items-center justify-center shadow-luxury shadow-[#25D366]/20 group transition-all"
+                >
+                    <MessageCircle size={26} className="fill-current" />
+                    <div className="absolute right-full mr-4 px-3 py-1.5 rounded-lg bg-dark text-white text-[10px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                        হোয়াটসঅ্যাপ
+                    </div>
+                </motion.a>
+            </div>
         </div>
     );
 }

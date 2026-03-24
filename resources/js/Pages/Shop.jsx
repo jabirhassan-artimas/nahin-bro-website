@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import AppLayout from '@/Layouts/AppLayout';
 import { Head, Link, router } from '@inertiajs/react';
 import ProductCard from '@/Components/ProductCard';
-import { 
-    Filter, 
-    Search, 
-    ChevronDown, 
-    Grid, 
+import {
+    Filter,
+    Search,
+    ChevronDown,
+    Grid,
     List as ListIcon,
     SlidersHorizontal,
     X,
@@ -26,7 +26,7 @@ export default function Shop(props) {
     const handleFilterChange = (key, value) => {
         const newFilters = { ...filters, [key]: value };
         if (key !== 'page') delete newFilters.page; // Reset to page 1 on filter change
-        
+
         router.get(route('shop'), newFilters, {
             preserveState: true,
             preserveScroll: true,
@@ -47,211 +47,217 @@ export default function Shop(props) {
         <AppLayout>
             <Head title="Shop All Products" />
 
-            <div className="container mx-auto px-4 md:px-6 py-12">
-                {/* Header Section */}
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-                    <div>
-                        <nav className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-400 mb-4">
-                            <Link href="/">Home</Link>
-                            <span className="text-slate-200">/</span>
-                            <span className="text-blue-600">Shop</span>
-                        </nav>
-                        <h1 className="text-4xl md:text-6xl font-black text-slate-800 tracking-tight leading-tight">
-                            The Collection
-                        </h1>
+            <div className="bg-heritage-paper min-h-screen">
+                <div className="container mx-auto px-4 md:px-6 py-12">
+                    {/* Header Section */}
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16 relative">
+                        <div className="absolute -top-24 -left-24 w-64 h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
+                        <div className="relative z-10">
+                            <nav className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.3em] text-dark/30 mb-5">
+                                <Link href="/" className="hover:text-primary transition-colors">হোম</Link>
+                                <span className="w-1 h-1 rounded-full bg-dark/10" />
+                                <span className="text-dark/60">কালেকশন</span>
+                            </nav>
+                            <h1 className="text-4xl md:text-6xl font-black text-dark tracking-tighter leading-none mb-2">
+                                আমাদের <span className="text-primary italic">সংগ্রহসমূহ</span>
+                            </h1>
+                            <p className="text-dark/40 font-bold text-sm">আমাদের বাছাইকৃত পণ্যের মাধ্যমে বাংলার ঐতিহ্যকে নতুন করে জানুন।</p>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                            <select
+                                onChange={handleSortChange}
+                                defaultValue={filters?.sort || 'newest'}
+                                className="bg-heritage-paper border border-dark/5 text-dark text-sm font-black px-8 py-4 rounded-2xl focus:ring-0 transition-all appearance-none pr-14 relative cursor-pointer shadow-minimal"
+                            >
+                                <option value="newest">নতুন পণ্যসমূহ</option>
+                                <option value="price_low_high">মূল্য: কম থেকে বেশি</option>
+                                <option value="price_high_low">মূল্য: বেশি থেকে কম</option>
+                            </select>
+
+                            <button
+                                onClick={() => setIsFilterOpen(true)}
+                                className="lg:hidden flex items-center gap-2 bg-dark text-primary px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] hover:scale-105 active:scale-95 transition-all shadow-xl"
+                            >
+                                <SlidersHorizontal size={18} /> ফিল্টার
+                            </button>
+                        </div>
                     </div>
-                    
-                    <div className="flex items-center gap-4">
-                        <select 
-                            onChange={handleSortChange}
-                            defaultValue={filters?.sort || 'newest'}
-                            className="bg-white border border-slate-200 text-slate-700 text-sm font-bold px-6 py-3 rounded-2xl focus:ring-2 focus:ring-blue-100 transition-all appearance-none pr-12 relative cursor-pointer"
-                        >
-                            <option value="newest">Latest Arrivals</option>
-                            <option value="price_low_high">Price: Low to High</option>
-                            <option value="price_high_low">Price: High to Low</option>
-                        </select>
-                        
-                        <button 
-                            onClick={() => setIsFilterOpen(true)}
-                            className="lg:hidden flex items-center gap-2 bg-slate-900 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-800 transition-all shadow-lg shadow-slate-200"
-                        >
-                            <SlidersHorizontal size={18} /> Filters
-                        </button>
-                    </div>
-                </div>
 
-                <div className="flex flex-col lg:flex-row gap-12">
-                    {/* Sidebar Filters (Desktop) */}
-                    <aside className="hidden lg:block w-72 shrink-0 space-y-10">
-                        {/* Search */}
-                        <div>
-                            <h4 className="font-black text-slate-800 uppercase tracking-widest text-xs mb-6 px-1">Search</h4>
-                            <form onSubmit={handleSearch} className="relative">
-                                <input 
-                                    name="search"
-                                    type="text" 
-                                    placeholder="Keywords..." 
-                                    defaultValue={filters?.search}
-                                    className="w-full bg-white border border-slate-100 px-6 py-4 rounded-2xl text-sm font-bold focus:ring-2 focus:ring-blue-100 transition-all shadow-sm"
-                                />
-                                <button className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">
-                                    <Search size={18} />
-                                </button>
-                            </form>
-                        </div>
-
-                        {/* Categories */}
-                        <div>
-                            <h4 className="font-black text-slate-800 uppercase tracking-widest text-xs mb-6 px-1">Categories</h4>
-                            <div className="space-y-2">
-                                <button 
-                                    onClick={() => handleFilterChange('category', '')}
-                                    className={cn(
-                                        "w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all",
-                                        !filters?.category ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                                    )}
-                                >
-                                    All Categories
-                                </button>
-                                {categories.map(cat => (
-                                    <button 
-                                        key={cat.id}
-                                        onClick={() => handleFilterChange('category', cat.slug)}
-                                        className={cn(
-                                            "w-full text-left px-4 py-3 rounded-xl font-bold text-sm transition-all",
-                                            filters?.category === cat.slug ? "bg-blue-600 text-white shadow-lg shadow-blue-100" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                                        )}
-                                    >
-                                        {cat.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Brands */}
-                        <div>
-                            <h4 className="font-black text-slate-800 uppercase tracking-widest text-xs mb-6 px-1">Brands</h4>
-                            <div className="flex flex-wrap gap-2">
-                                {brands.map(brand => (
-                                    <button 
-                                        key={brand.id}
-                                        onClick={() => handleFilterChange('brand', brand.slug)}
-                                        className={cn(
-                                            "px-4 py-2 rounded-xl font-bold text-xs border transition-all",
-                                            filters?.brand === brand.slug 
-                                                ? "bg-slate-900 border-slate-900 text-white shadow-lg shadow-slate-200" 
-                                                : "bg-white border-slate-100 text-slate-500 hover:border-slate-300"
-                                        )}
-                                    >
-                                        {brand.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </aside>
-
-                    {/* Product Grid */}
-                    <div className="flex-1">
-                        {products.data.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
-                                {products.data.map((product) => (
-                                    <ProductCard key={product.id} product={product} />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="bg-white rounded-[3rem] p-20 border border-slate-100 shadow-sm flex flex-col items-center text-center">
-                                <div className="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center text-slate-300 mb-6">
-                                    <ShoppingBag size={40} />
-                                </div>
-                                <h3 className="text-2xl font-black text-slate-800 mb-2">No products found</h3>
-                                <p className="text-slate-500 font-medium max-w-xs">We couldn't find any items matching your current filters. Try relaxing your search.</p>
-                                <button 
-                                    onClick={() => router.get(route('shop'))}
-                                    className="mt-8 text-blue-600 font-black text-xs uppercase tracking-widest hover:underline"
-                                >
-                                    Clear All Filters
-                                </button>
-                            </div>
-                        )}
-
-                        {/* Pagination */}
-                        {products.links.length > 3 && (
-                            <div className="mt-20 flex justify-center gap-2">
-                                {products.links.map((link, i) => (
-                                    <button
-                                        key={i}
-                                        disabled={!link.url}
-                                        onClick={() => link.url && router.get(link.url)}
-                                        className={cn(
-                                            "w-12 h-12 rounded-2xl flex items-center justify-center font-black text-sm transition-all",
-                                            link.active 
-                                                ? "bg-blue-600 text-white shadow-lg shadow-blue-100" 
-                                                : "bg-white text-slate-500 border border-slate-100 hover:scale-110 active:scale-95",
-                                            !link.url && "opacity-20 cursor-not-allowed"
-                                        )}
-                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                    <div className="flex flex-col lg:flex-row gap-12">
+                        {/* Sidebar Filters (Desktop) */}
+                        <aside className="hidden lg:block w-72 shrink-0 space-y-10">
+                            {/* Glass Search Box */}
+                            <div className="bg-heritage-paper/40 backdrop-blur-xl border border-dark/5 p-6 rounded-[2rem] shadow-minimal">
+                                <h4 className="font-black text-dark uppercase tracking-[0.3em] text-[10px] mb-5 px-1 opacity-40">দ্রুত খুঁজুন</h4>
+                                <form onSubmit={handleSearch} className="relative">
+                                    <input
+                                        name="search"
+                                        type="text"
+                                        placeholder="পণ্য খুঁজুন..."
+                                        defaultValue={filters?.search}
+                                        className="w-full bg-heritage-paper border border-dark/5 px-6 py-4 rounded-xl text-xs font-black focus:ring-0 transition-all shadow-sm placeholder:text-dark/10"
                                     />
-                                ))}
+                                    <button className="absolute right-5 top-1/2 -translate-y-1/2 text-dark/20 hover:text-primary transition-colors">
+                                        <Search size={16} />
+                                    </button>
+                                </form>
                             </div>
-                        )}
+
+                            {/* Categories - Glass List */}
+                            <div className="bg-heritage-paper/40 backdrop-blur-xl border border-dark/5 p-6 rounded-[2rem] shadow-minimal">
+                                <h4 className="font-black text-dark uppercase tracking-[0.3em] text-[10px] mb-5 px-1 opacity-40">বিভাগসমূহ</h4>
+                                <div className="space-y-1.5">
+                                    <button
+                                        onClick={() => handleFilterChange('category', '')}
+                                        className={cn(
+                                            "w-full text-left px-5 py-3.5 rounded-xl font-black text-xs transition-all border",
+                                            !filters?.category ? "bg-primary text-dark shadow-xl" : "text-dark/40 border-transparent hover:bg-heritage-silk hover:text-dark"
+                                        )}
+                                    >
+                                        সব পণ্য
+                                    </button>
+                                    {categories.map(cat => (
+                                        <button
+                                            key={cat.id}
+                                            onClick={() => handleFilterChange('category', cat.slug)}
+                                            className={cn(
+                                                "w-full text-left px-5 py-3.5 rounded-xl font-black text-xs transition-all border",
+                                                filters?.category === cat.slug ? "bg-primary text-dark shadow-xl" : "text-dark/40 border-transparent hover:bg-heritage-silk hover:text-dark"
+                                            )}
+                                        >
+                                            {cat.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Brands - Mini Pill Grid */}
+                            <div className="bg-heritage-paper/40 backdrop-blur-xl border border-dark/5 p-6 rounded-[2rem] shadow-minimal">
+                                <h4 className="font-black text-dark uppercase tracking-[0.3em] text-[10px] mb-5 px-1 opacity-40">সেরা ব্র্যান্ডসমূহ</h4>
+                                <div className="flex flex-wrap gap-2">
+                                    {brands.map(brand => (
+                                        <button
+                                            key={brand.id}
+                                            onClick={() => handleFilterChange('brand', brand.slug)}
+                                            className={cn(
+                                                "px-4 py-2.5 rounded-lg font-black text-[9px] uppercase tracking-widest transition-all border",
+                                                filters?.brand === brand.slug
+                                                    ? "bg-primary text-dark shadow-lg border-transparent"
+                                                    : "bg-heritage-paper text-dark/30 hover:bg-primary/20 hover:text-dark border-dark/5"
+                                            )}
+                                        >
+                                            {brand.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </aside>
+
+                        {/* Product Grid */}
+                        <div className="flex-1">
+                            {products.data.length > 0 ? (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+                                    {products.data.map((product) => (
+                                        <ProductCard key={product.id} product={product} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="bg-heritage-paper rounded-[2rem] p-16 border border-dark/5 shadow-minimal flex flex-col items-center text-center">
+                                    <div className="w-20 h-20 bg-dark/5 rounded-2xl flex items-center justify-center text-dark/10 mb-6">
+                                        <ShoppingBag size={40} />
+                                    </div>
+                                    <h3 className="text-2xl font-black text-dark mb-4 tracking-tight">কোনো পণ্য পাওয়া যায়নি</h3>
+                                    <p className="text-dark/30 font-bold max-w-xs leading-relaxed text-sm">দুঃখিত, আপনার দেওয়া ফিল্টারের সাথে কোনো পণ্য মিলছে না। ফিল্টার পরিবর্তন করে পুনরায় চেষ্টা করুন।</p>
+                                    <button
+                                        onClick={() => router.get(route('shop'))}
+                                        className="mt-10 bg-gradient-to-r from-dark to-dark-soft text-primary px-10 py-5 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] hover:scale-105 active:scale-95 transition-all shadow-2xl"
+                                    >
+                                        সব রিসেট করুন
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Pagination */}
+                            {products.links.length > 3 && (
+                                <div className="mt-24 flex justify-center gap-3">
+                                    {products.links.map((link, i) => (
+                                        <button
+                                            key={i}
+                                            disabled={!link.url}
+                                            onClick={() => link.url && router.get(link.url)}
+                                            className={cn(
+                                                "w-12 h-12 rounded-xl flex items-center justify-center font-black text-xs transition-all",
+                                                link.active
+                                                    ? "bg-primary text-dark shadow-xl"
+                                                    : "bg-white text-dark/20 border border-dark/5 hover:border-primary/40 hover:text-dark hover:scale-110 active:scale-95",
+                                                !link.url && "opacity-10 cursor-not-allowed"
+                                            )}
+                                            dangerouslySetInnerHTML={{ __html: link.label }}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
             </div>
 
             {/* Mobile Filter Drawer */}
             <div className={cn(
-                "fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm transition-all duration-500",
+                "fixed inset-0 z-[100] bg-dark/40 backdrop-blur-md transition-all duration-700",
                 isFilterOpen ? "opacity-100 visible" : "opacity-0 invisible"
             )}>
-                <div 
+                <div
                     className={cn(
-                        "absolute right-0 top-0 bottom-0 w-full max-w-sm bg-white shadow-2xl transition-transform duration-500 transform",
+                        "absolute right-0 top-0 bottom-0 w-full max-w-sm bg-heritage-paper shadow-[0_0_80px_rgba(0,0,0,0.1)] transition-transform duration-700 ease-[cubic-bezier(0.23,1,0.32,1)] transform",
                         isFilterOpen ? "translate-x-0" : "translate-x-full"
                     )}
                 >
-                    <div className="h-full flex flex-col p-8">
-                        <div className="flex items-center justify-between mb-10">
-                            <h2 className="text-2xl font-black text-slate-800 tracking-tight">Filters</h2>
-                            <button onClick={() => setIsFilterOpen(false)} className="p-3 bg-slate-50 rounded-2xl text-slate-400">
+                    <div className="h-full flex flex-col p-8 md:p-12">
+                        <div className="flex items-center justify-between mb-16 relative">
+                            <div className="absolute -top-10 -left-10 w-32 h-32 bg-primary/10 blur-[50px] rounded-full pointer-events-none" />
+                            <h2 className="text-4xl font-black text-dark tracking-tighter relative z-10">ফিল্টার</h2>
+                            <button onClick={() => setIsFilterOpen(false)} className="w-12 h-12 bg-dark/5 rounded-2xl flex items-center justify-center text-dark/30 hover:bg-dark hover:text-primary transition-all">
                                 <X size={20} />
                             </button>
                         </div>
 
                         <div className="flex-1 overflow-y-auto no-scrollbar space-y-12">
-                            {/* Mobile Filters Content (Same as Desktop Sidebar basically) */}
-                            <div>
-                                <h4 className="font-black text-slate-800 uppercase tracking-widest text-[10px] mb-6">Search</h4>
+                            {/* Search */}
+                            <div className="bg-white/40 backdrop-blur-xl border border-dark/5 p-6 rounded-[2rem]">
+                                <h4 className="font-black text-dark uppercase tracking-[0.3em] text-[10px] mb-6 opacity-40">সার্চ</h4>
                                 <form onSubmit={(e) => { handleSearch(e); setIsFilterOpen(false); }} className="relative">
-                                    <input 
+                                    <input
                                         name="search"
-                                        type="text" 
-                                        placeholder="Keywords..." 
+                                        type="text"
+                                        placeholder="মূল শব্দ লিখুন..."
                                         defaultValue={filters?.search}
-                                        className="w-full bg-slate-50 border-none px-6 py-4 rounded-2xl text-sm font-bold focus:ring-2 focus:ring-blue-100 transition-all"
+                                        className="w-full bg-white border border-dark/5 px-6 py-4 rounded-xl text-xs font-black focus:ring-0 transition-all placeholder:text-dark/10"
                                     />
                                 </form>
                             </div>
 
-                            <div>
-                                <h4 className="font-black text-slate-800 uppercase tracking-widest text-[10px] mb-6">Categories</h4>
-                                <div className="grid grid-cols-1 gap-2">
-                                    <button 
+                            {/* Categories */}
+                            <div className="bg-white/40 backdrop-blur-xl border border-dark/5 p-6 rounded-[2rem]">
+                                <h4 className="font-black text-dark uppercase tracking-[0.3em] text-[10px] mb-6 opacity-40">বিভাগসমূহ</h4>
+                                <div className="space-y-2">
+                                    <button
                                         onClick={() => { handleFilterChange('category', ''); setIsFilterOpen(false); }}
                                         className={cn(
-                                            "text-left px-4 py-3 rounded-xl font-bold text-sm",
-                                            !filters?.category ? "bg-blue-600 text-white" : "bg-slate-50 text-slate-500"
+                                            "w-full text-left px-5 py-4 rounded-xl font-black text-xs transition-all border",
+                                            !filters?.category ? "bg-primary text-dark shadow-xl border-primary/20" : "text-dark/40 bg-white hover:text-dark"
                                         )}
                                     >
-                                        All Categories
+                                        সব কালেকশন
                                     </button>
                                     {categories.map(cat => (
-                                        <button 
+                                        <button
                                             key={cat.id}
                                             onClick={() => { handleFilterChange('category', cat.slug); setIsFilterOpen(false); }}
                                             className={cn(
-                                                "text-left px-4 py-3 rounded-xl font-bold text-sm",
-                                                filters?.category === cat.slug ? "bg-blue-600 text-white" : "bg-slate-50 text-slate-500"
+                                                "w-full text-left px-5 py-4 rounded-xl font-black text-xs transition-all border",
+                                                filters?.category === cat.slug ? "bg-primary text-dark shadow-xl border-primary/20" : "text-dark/40 bg-white hover:text-dark"
                                             )}
                                         >
                                             {cat.name}
@@ -261,12 +267,12 @@ export default function Shop(props) {
                             </div>
                         </div>
 
-                        <div className="pt-8 border-t border-slate-100">
-                            <button 
+                        <div className="pt-10">
+                            <button
                                 onClick={() => setIsFilterOpen(false)}
-                                className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-slate-200"
+                                className="w-full bg-gradient-to-r from-dark to-dark-soft text-primary py-6 rounded-2xl font-black text-[10px] uppercase tracking-[0.3em] shadow-2xl hover:scale-[1.02] active:scale-95 transition-all"
                             >
-                                Apply Filters
+                                ফলাফল দেখুন
                             </button>
                         </div>
                     </div>
